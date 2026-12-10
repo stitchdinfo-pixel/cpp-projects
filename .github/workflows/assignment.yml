@@ -1,0 +1,45 @@
+name: Assignment Git workflow
+on:
+  push:
+    paths: ['.github/workflows/assignment.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.event.head_commit.message == 'Run assignment Git workflow'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Prepare exercise files
+        run: |
+          echo I2luY2x1ZGUgPGlvc3RyZWFtPgoKaW50IG1haW4oKSB7CiAgICBzdGQ6OmNvdXQgPDwgIkhlbGxvLCBBSSBDb3Vyc2UhIiA8PCBzdGQ6OmVuZGw7CiAgICByZXR1cm4gMDsKfQo= | base64 -d > "$RUNNER_TEMP/initial"
+          echo I2luY2x1ZGUgPGlvc3RyZWFtPgoKaW50IG1haW4oKSB7CiAgICAvLyBQcmludCB0aGUgY291cnNlIGdyZWV0aW5nIG9uIGl0cyBvd24gbGluZS4KICAgIHN0ZDo6Y291dCA8PCAiSGVsbG8sIEFJIENvdXJzZSEiIDw8IHN0ZDo6ZW5kbDsKICAgIHJldHVybiAwOwp9Cg== | base64 -d > "$RUNNER_TEMP/revised"
+          echo IyBjcHAtcHJvamVjdHMKCkNvbXBpbGUgd2l0aCBnKysgaGVsbG9fd29ybGQuY3BwIC1vIGhlbGxvIGFuZCBydW4gLi9oZWxsbyB0byBwcmludCB0aGUgY291cnNlIGdyZWV0aW5nLgo= | base64 -d > "$RUNNER_TEMP/readme"
+      - name: Initialize, commit and push the first version
+        run: |
+          gh auth setup-git
+          set -x
+          git init -b main
+          git config user.name 'M Asad'
+          git config user.email '327864880+stitchdinfo-pixel@users.noreply.github.com'
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git pull origin main
+          cp "$RUNNER_TEMP/readme" README.md
+          cp "$RUNNER_TEMP/initial" hello_world.cpp
+          git status --short
+          git add README.md hello_world.cpp
+          git commit -m "Add README and course exercise"
+          git push -u origin main
+          git log --oneline -2
+          git status
+      - name: Modify the source, commit and push again
+        run: |
+          set -x
+          cp "$RUNNER_TEMP/revised" hello_world.cpp
+          git status --short
+          git add hello_world.cpp
+          git commit -m "Clarify the exercise in the source file"
+          git push origin main
+          git log --oneline -3
+          git status
